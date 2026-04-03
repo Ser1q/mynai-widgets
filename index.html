@@ -1,14 +1,20 @@
-
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MynAI Token Balance</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-  body { background: #ffffff; }
-  .wrap { max-width: 480px; margin: 0 auto; padding: 2rem 1rem; }
+  body { background: #ffffff; display: flex; justify-content: center; }
+  .wrap { max-width: 480px; width: 100%; padding: 2rem 1rem; }
   .header { text-align: center; margin-bottom: 2rem; }
   .header-title { font-size: 13px; font-weight: 500; color: #888780; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
   .header-name { font-size: 20px; font-weight: 500; color: #1A1A1A; }
-  .donut-wrap { position: relative; width: 220px; height: 220px; margin: 0 auto 2rem; }
+  .donut-wrap { position: relative; width: 220px; height: 220px; margin: 0 auto 1rem; }
   canvas#donut { width: 220px; height: 220px; }
-  .donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+  .donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; }
   .donut-pct { font-size: 36px; font-weight: 500; color: #1A1A1A; line-height: 1; }
   .donut-label { font-size: 11px; color: #888780; margin-top: 4px; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
@@ -19,7 +25,7 @@
   .stat-value.red { color: #A32D2D; }
   .stat-value.purple { color: #3C3489; }
   .stat-value.amber { color: #854F0B; }
-  .divider { border: none; border-top: 0.5px solid #E0DED8; margin: 1.5rem 0; }
+  hr { border: none; border-top: 0.5px solid #E0DED8; margin: 1.5rem 0; }
   .edit-title { font-size: 12px; font-weight: 500; color: #888780; margin-bottom: 10px; letter-spacing: 0.04em; }
   .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
   .input-row label { font-size: 13px; color: #444441; flex: 1; }
@@ -36,50 +42,51 @@
   .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
   .footer { text-align: center; font-size: 11px; color: #B4B2A9; margin-top: 1.5rem; }
 </style>
-
+</head>
+<body>
 <div class="wrap">
   <div class="header">
-    <div class="header-title">MynAI · Token Balance</div>
-    <div class="header-name" id="client-name">УЦ Меркурий Медет</div>
+    <div class="header-title">MynAI &middot; Token Balance</div>
+    <div class="header-name" id="client-name">&#1059;&#1062; &#1052;&#1077;&#1088;&#1082;&#1091;&#1088;&#1080;&#1081; &#1052;&#1077;&#1076;&#1077;&#1090;</div>
   </div>
 
   <div class="donut-wrap">
     <canvas id="donut" width="440" height="440"></canvas>
     <div class="donut-center">
       <div class="donut-pct" id="pct-display">92%</div>
-      <div class="donut-label">остаток</div>
+      <div class="donut-label" id="donut-sub">&#1086;&#1089;&#1090;&#1072;&#1090;&#1086;&#1082;</div>
     </div>
   </div>
 
   <div class="legend">
-    <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Остаток</div>
-    <div class="legend-item"><div class="legend-dot" style="background:#F09595"></div>Потрачено</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>&#1054;&#1089;&#1090;&#1072;&#1090;&#1086;&#1082;</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#F09595"></div>&#1055;&#1086;&#1090;&#1088;&#1072;&#1095;&#1077;&#1085;&#1086;</div>
   </div>
 
-  <hr class="divider">
+  <hr>
 
   <div class="stats">
     <div class="stat">
-      <div class="stat-label">Текущий остаток</div>
+      <div class="stat-label">&#1058;&#1077;&#1082;&#1091;&#1097;&#1080;&#1081; &#1086;&#1089;&#1090;&#1072;&#1090;&#1086;&#1082;</div>
       <div class="stat-value purple" id="stat-remaining">138 510</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Всего пополнено</div>
+      <div class="stat-label">&#1042;&#1089;&#1077;&#1075;&#1086; &#1087;&#1086;&#1087;&#1086;&#1083;&#1085;&#1077;&#1085;&#1086;</div>
       <div class="stat-value green" id="stat-total">150 000</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Потрачено</div>
+      <div class="stat-label">&#1055;&#1086;&#1090;&#1088;&#1072;&#1095;&#1077;&#1085;&#1086;</div>
       <div class="stat-value red" id="stat-spent">11 490</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Сгорит через</div>
-      <div class="stat-value amber" id="stat-days">~28 дней</div>
+      <div class="stat-label">&#1057;&#1075;&#1086;&#1088;&#1080;&#1090; &#1095;&#1077;&#1088;&#1077;&#1079;</div>
+      <div class="stat-value amber" id="stat-days">~28 &#1076;&#1085;&#1077;&#1081;</div>
     </div>
   </div>
 
   <div class="bar-wrap">
     <div class="bar-label">
-      <span>Использовано</span>
+      <span>&#1048;&#1089;&#1087;&#1086;&#1083;&#1100;&#1079;&#1086;&#1074;&#1072;&#1085;&#1086;</span>
       <span id="bar-pct-label">7.7%</span>
     </div>
     <div class="bar-track">
@@ -87,94 +94,72 @@
     </div>
   </div>
 
-  <hr class="divider">
+  <hr>
 
-  <div class="edit-title">ОБНОВИТЬ ДАННЫЕ</div>
+  <div class="edit-title">&#1054;&#1041;&#1053;&#1054;&#1042;&#1048;&#1058;&#1068; &#1044;&#1040;&#1053;&#1053;&#1067;&#1045;</div>
   <div class="input-row">
-    <label>Всего пополнено</label>
+    <label>&#1042;&#1089;&#1077;&#1075;&#1086; &#1087;&#1086;&#1087;&#1086;&#1083;&#1085;&#1077;&#1085;&#1086;</label>
     <input type="number" id="inp-total" value="150000" min="0">
   </div>
   <div class="input-row">
-    <label>Потрачено</label>
+    <label>&#1055;&#1086;&#1090;&#1088;&#1072;&#1095;&#1077;&#1085;&#1086;</label>
     <input type="number" id="inp-spent" value="11490" min="0">
   </div>
   <div class="input-row">
-    <label>Расход в день (avg)</label>
+    <label>&#1056;&#1072;&#1089;&#1093;&#1086;&#1076; &#1074; &#1076;&#1077;&#1085;&#1100; (avg)</label>
     <input type="number" id="inp-daily" value="4900" min="1">
   </div>
-  <button class="btn" onclick="update()">Обновить диаграмму</button>
+  <button class="btn" onclick="update()">&#1054;&#1073;&#1085;&#1086;&#1074;&#1080;&#1090;&#1100; &#1076;&#1080;&#1072;&#1075;&#1088;&#1072;&#1084;&#1084;&#1091;</button>
 
-  <div class="footer" id="updated-at">Обновлено: —</div>
+  <div class="footer" id="updated-at">&#1054;&#1073;&#1085;&#1086;&#1074;&#1083;&#1077;&#1085;&#1086;: &mdash;</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 var chart;
-
-function fmt(n) {
-  return Math.round(n).toLocaleString('ru-RU');
-}
-
+function fmt(n) { return Math.round(n).toLocaleString('ru-RU'); }
 function draw(total, spent) {
   var remaining = Math.max(0, total - spent);
   var pct = total > 0 ? Math.round(remaining / total * 100) : 0;
-  var spentPct = total > 0 ? (spent / total * 100).toFixed(1) : 0;
-
+  var spentPct = total > 0 ? (spent / total * 100).toFixed(1) : '0.0';
   document.getElementById('pct-display').textContent = pct + '%';
   document.getElementById('stat-remaining').textContent = fmt(remaining);
   document.getElementById('stat-total').textContent = fmt(total);
   document.getElementById('stat-spent').textContent = fmt(spent);
   document.getElementById('bar-fill').style.width = spentPct + '%';
   document.getElementById('bar-pct-label').textContent = spentPct + '%';
-
   var daily = parseInt(document.getElementById('inp-daily').value) || 1;
-  var days = Math.round(remaining / daily);
-  document.getElementById('stat-days').textContent = '~' + days + ' дней';
-
+  document.getElementById('stat-days').textContent = '~' + Math.round(remaining / daily) + ' \u0434\u043d\u0435\u0439';
   var color = pct > 50 ? '#7F77DD' : pct > 20 ? '#EF9F27' : '#E24B4A';
   document.getElementById('pct-display').style.color = pct > 50 ? '#3C3489' : pct > 20 ? '#854F0B' : '#A32D2D';
-
-  var canvas = document.getElementById('donut');
-  var ctx = canvas.getContext('2d');
-
-  if (chart) { chart.destroy(); }
-
-  chart = new Chart(ctx, {
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('donut').getContext('2d'), {
     type: 'doughnut',
-    data: {
-      datasets: [{
-        data: [remaining, spent],
-        backgroundColor: [color, '#F09595'],
-        borderWidth: 0,
-        hoverOffset: 6
-      }]
-    },
+    data: { datasets: [{ data: [remaining, Math.max(spent,0)], backgroundColor: [color, '#F09595'], borderWidth: 0, hoverOffset: 6 }] },
     options: {
       cutout: '72%',
-      animation: { duration: 600, easing: 'easeInOutQuart' },
-      plugins: { legend: { display: false }, tooltip: {
-        callbacks: {
-          label: function(ctx) {
-            var labels = ['Остаток', 'Потрачено'];
-            return ' ' + labels[ctx.dataIndex] + ': ' + fmt(ctx.raw);
-          }
-        }
-      }},
+      animation: { duration: 600 },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: function(ctx) {
+          var labels = ['\u041e\u0441\u0442\u0430\u0442\u043e\u043a', '\u041f\u043e\u0442\u0440\u0430\u0447\u0435\u043d\u043e'];
+          return ' ' + labels[ctx.dataIndex] + ': ' + fmt(ctx.raw);
+        }}}
+      },
       responsive: false
     }
   });
-
   var now = new Date();
   document.getElementById('updated-at').textContent =
-    'Обновлено: ' + now.toLocaleDateString('ru-RU') + ' ' +
+    '\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u043e: ' +
+    now.toLocaleDateString('ru-RU') + ' ' +
     now.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
 }
-
 function update() {
-  var total = parseInt(document.getElementById('inp-total').value) || 0;
-  var spent = parseInt(document.getElementById('inp-spent').value) || 0;
-  draw(total, spent);
+  draw(parseInt(document.getElementById('inp-total').value)||0,
+       parseInt(document.getElementById('inp-spent').value)||0);
 }
-
 draw(150000, 11490);
 </script>
+</body>
+</html>
