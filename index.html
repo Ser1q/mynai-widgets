@@ -1,224 +1,537 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MynAI Token Balance</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-  html, body { width: 100%; background: #ffffff; }
-  .wrap { width: 100%; max-width: 420px; margin: 0 auto; padding: 1.25rem 1rem; }
-  .header { text-align: center; margin-bottom: 1rem; }
-  .header-title { font-size: 11px; font-weight: 500; color: #888780; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 3px; }
-  .header-name { font-size: 16px; font-weight: 500; color: #1A1A1A; }
-  .donut-section { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-  .donut-container { position: relative; width: 140px; height: 140px; flex-shrink: 0; }
-  .donut-container canvas { display: block; }
-  .donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; }
-  .donut-pct { font-size: 26px; font-weight: 500; line-height: 1; }
-  .donut-label { font-size: 10px; color: #888780; margin-top: 2px; }
-  .side-stats { flex: 1; display: flex; flex-direction: column; gap: 7px; }
-  .stat { background: #F8F7F5; border-radius: 8px; padding: 8px 10px; }
-  .stat-label { font-size: 10px; color: #888780; margin-bottom: 2px; }
-  .stat-value { font-size: 16px; font-weight: 500; }
-  .green { color: #3B6D11; } .red { color: #A32D2D; } .purple { color: #3C3489; } .amber { color: #854F0B; }
-  .legend { display: flex; gap: 12px; justify-content: center; margin-bottom: 0.75rem; }
-  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #5F5E5A; }
-  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  hr { border: none; border-top: 0.5px solid #E0DED8; margin: 0.75rem 0; }
-  .bar-wrap { margin-bottom: 0.75rem; }
-  .bar-label { display: flex; justify-content: space-between; font-size: 11px; color: #888780; margin-bottom: 4px; }
-  .bar-track { height: 6px; background: #F1EFE8; border-radius: 999px; overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
-  .api-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .api-row label { font-size: 11px; color: #888780; flex-shrink: 0; }
-  .api-row input { flex: 1; padding: 5px 8px; border: 0.5px solid #D3D1C7; border-radius: 7px; font-size: 11px; color: #1A1A1A; background: #fff; }
-  .api-row input:focus { outline: none; border-color: #7F77DD; }
-  .edit-title { font-size: 10px; font-weight: 500; color: #888780; margin-bottom: 8px; letter-spacing: 0.05em; }
-  .input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .input-row label { font-size: 12px; color: #444441; flex: 1; }
-  .input-row input[type=number] { width: 110px; padding: 5px 8px; border: 0.5px solid #D3D1C7; border-radius: 7px; font-size: 12px; color: #1A1A1A; background: #fff; text-align: right; }
-  .input-row input[type=number]:focus { outline: none; border-color: #7F77DD; box-shadow: 0 0 0 2px #EEEDFE; }
-  .input-row textarea { flex: 1; padding: 5px 8px; border: 0.5px solid #D3D1C7; border-radius: 7px; font-size: 11px; color: #1A1A1A; background: #fff; resize: none; height: 32px; }
-  .btn { width: 100%; padding: 8px; background: #7F77DD; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; margin-top: 2px; transition: background 0.15s; }
-  .btn:hover { background: #534AB7; }
-  .btn:active { background: #3C3489; }
-  .status-bar { text-align: center; font-size: 11px; border-radius: 6px; padding: 4px 0; margin-top: 6px; display: none; }
-  .status-bar.ok  { color: #3B6D11; background: #EAF3DE; display: block; }
-  .status-bar.err { color: #A32D2D; background: #FCEBEB; display: block; }
-  .status-bar.loading { color: #854F0B; background: #FAEEDA; display: block; }
-  .footer { text-align: center; font-size: 10px; color: #B4B2A9; margin-top: 0.75rem; }
-  .footer span { color: #7F77DD; font-weight: 500; }
-  .note-label { font-size: 10px; color: #888780; margin-bottom: 3px; }
-  .note-val { font-size: 11px; color: #5F5E5A; font-style: italic; min-height: 14px; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="header">
-    <div class="header-title">MynAI &middot; Token Balance</div>
-    <div class="header-name">&#1059;&#1062; &#1052;&#1077;&#1088;&#1082;&#1091;&#1088;&#1080;&#1081; &#1052;&#1077;&#1076;&#1077;&#1090;</div>
-  </div>
 
-  <div class="donut-section">
-    <div class="donut-container">
-      <canvas id="donut" width="140" height="140"></canvas>
-      <div class="donut-center">
-        <div class="donut-pct" id="pct-display">...</div>
-        <div class="donut-label">&#1086;&#1089;&#1090;&#1072;&#1090;&#1086;&#1082;</div>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MynAI Token Balance</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    html,
+    body {
+      width: 100%;
+      background: #ffffff;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .header-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: #888780;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .header-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #1A1A1A;
+    }
+
+    .donut-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .donut-container {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      flex-shrink: 0;
+    }
+
+    .donut-container canvas {
+      display: block;
+    }
+
+    .donut-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .donut-pct {
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .donut-label {
+      font-size: 10px;
+      color: #888780;
+      margin-top: 2px;
+    }
+
+    .side-stats {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .stat {
+      background: #F8F7F5;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: #888780;
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .green {
+      color: #3B6D11;
+    }
+
+    .red {
+      color: #A32D2D;
+    }
+
+    .purple {
+      color: #3C3489;
+    }
+
+    .amber {
+      color: #854F0B;
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #5F5E5A;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    hr {
+      border: none;
+      border-top: 0.5px solid #E0DED8;
+      margin: 0.75rem 0;
+    }
+
+    .bar-wrap {
+      margin-bottom: 0.75rem;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #888780;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 6px;
+      background: #F1EFE8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .api-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .api-row label {
+      font-size: 11px;
+      color: #888780;
+      flex-shrink: 0;
+    }
+
+    .api-row input {
+      flex: 1;
+      padding: 5px 8px;
+      border: 0.5px solid #D3D1C7;
+      border-radius: 7px;
+      font-size: 11px;
+      color: #1A1A1A;
+      background: #fff;
+    }
+
+    .api-row input:focus {
+      outline: none;
+      border-color: #7F77DD;
+    }
+
+    .edit-title {
+      font-size: 10px;
+      font-weight: 500;
+      color: #888780;
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .input-row label {
+      font-size: 12px;
+      color: #444441;
+      flex: 1;
+    }
+
+    .input-row input[type=number] {
+      width: 110px;
+      padding: 5px 8px;
+      border: 0.5px solid #D3D1C7;
+      border-radius: 7px;
+      font-size: 12px;
+      color: #1A1A1A;
+      background: #fff;
+      text-align: right;
+    }
+
+    .input-row input[type=number]:focus {
+      outline: none;
+      border-color: #7F77DD;
+      box-shadow: 0 0 0 2px #EEEDFE;
+    }
+
+    .input-row textarea {
+      flex: 1;
+      padding: 5px 8px;
+      border: 0.5px solid #D3D1C7;
+      border-radius: 7px;
+      font-size: 11px;
+      color: #1A1A1A;
+      background: #fff;
+      resize: none;
+      height: 32px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 8px;
+      background: #7F77DD;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 2px;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: #534AB7;
+    }
+
+    .btn:active {
+      background: #3C3489;
+    }
+
+    .status-bar {
+      text-align: center;
+      font-size: 11px;
+      border-radius: 6px;
+      padding: 4px 0;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .status-bar.ok {
+      color: #3B6D11;
+      background: #EAF3DE;
+      display: block;
+    }
+
+    .status-bar.err {
+      color: #A32D2D;
+      background: #FCEBEB;
+      display: block;
+    }
+
+    .status-bar.loading {
+      color: #854F0B;
+      background: #FAEEDA;
+      display: block;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 10px;
+      color: #B4B2A9;
+      margin-top: 0.75rem;
+    }
+
+    .footer span {
+      color: #7F77DD;
+      font-weight: 500;
+    }
+
+    .note-label {
+      font-size: 10px;
+      color: #888780;
+      margin-bottom: 3px;
+    }
+
+    .note-val {
+      font-size: 11px;
+      color: #5F5E5A;
+      font-style: italic;
+      min-height: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="header-title">MynAI &middot; Token Balance</div>
+      <div class="header-name">&#1059;&#1062; &#1052;&#1077;&#1088;&#1082;&#1091;&#1088;&#1080;&#1081;
+        &#1052;&#1077;&#1076;&#1077;&#1090;</div>
+    </div>
+
+    <div class="donut-section">
+      <div class="donut-container">
+        <canvas id="donut" width="140" height="140"></canvas>
+        <div class="donut-center">
+          <div class="donut-pct" id="pct-display">...</div>
+          <div class="donut-label">&#1086;&#1089;&#1090;&#1072;&#1090;&#1086;&#1082;</div>
+        </div>
+      </div>
+      <div class="side-stats">
+        <div class="stat">
+          <div class="stat-label">&#1058;&#1077;&#1082;&#1091;&#1097;&#1080;&#1081;
+            &#1086;&#1089;&#1090;&#1072;&#1090;&#1086;&#1082;</div>
+          <div class="stat-value purple" id="stat-remaining">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">&#1042;&#1089;&#1077;&#1075;&#1086;
+            &#1087;&#1086;&#1087;&#1086;&#1083;&#1085;&#1077;&#1085;&#1086;</div>
+          <div class="stat-value green" id="stat-total">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">&#1055;&#1086;&#1090;&#1088;&#1072;&#1095;&#1077;&#1085;&#1086;</div>
+          <div class="stat-value red" id="stat-spent">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">&#1057;&#1075;&#1086;&#1088;&#1080;&#1090; &#1095;&#1077;&#1088;&#1077;&#1079;</div>
+          <div class="stat-value amber" id="stat-days">—</div>
+        </div>
       </div>
     </div>
-    <div class="side-stats">
-      <div class="stat"><div class="stat-label">&#1058;&#1077;&#1082;&#1091;&#1097;&#1080;&#1081; &#1086;&#1089;&#1090;&#1072;&#1090;&#1086;&#1082;</div><div class="stat-value purple" id="stat-remaining">—</div></div>
-      <div class="stat"><div class="stat-label">&#1042;&#1089;&#1077;&#1075;&#1086; &#1087;&#1086;&#1087;&#1086;&#1083;&#1085;&#1077;&#1085;&#1086;</div><div class="stat-value green" id="stat-total">—</div></div>
-      <div class="stat"><div class="stat-label">&#1055;&#1086;&#1090;&#1088;&#1072;&#1095;&#1077;&#1085;&#1086;</div><div class="stat-value red" id="stat-spent">—</div></div>
-      <div class="stat"><div class="stat-label">&#1057;&#1075;&#1086;&#1088;&#1080;&#1090; &#1095;&#1077;&#1088;&#1077;&#1079;</div><div class="stat-value amber" id="stat-days">—</div></div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#7F77DD"></div>&#1054;&#1089;&#1090;&#1072;&#1090;&#1086;&#1082;
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:#F09595"></div>
+        &#1055;&#1086;&#1090;&#1088;&#1072;&#1095;&#1077;&#1085;&#1086;
+      </div>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-label">
+        <span>&#1048;&#1089;&#1087;&#1086;&#1083;&#1100;&#1079;&#1086;&#1074;&#1072;&#1085;&#1086;</span><span
+          id="bar-pct-label">—</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="bar-fill" style="width:0%;background:#F09595;"></div>
+      </div>
+    </div>
+
+    <div class="stat" style="margin-bottom:0.75rem;">
+      <div class="note-label">&#1050;&#1086;&#1084;&#1084;&#1077;&#1085;&#1090;&#1072;&#1088;&#1080;&#1081;</div>
+      <div class="note-val" id="note-display">—</div>
+    </div>
+
+    <hr>
+
+    <div class="edit-title" style="margin-top:8px;">&#1054;&#1041;&#1053;&#1054;&#1042;&#1048;&#1058;&#1068;
+      &#1044;&#1040;&#1053;&#1053;&#1067;&#1045;</div>
+    <div class="input-row"><label>&#1042;&#1089;&#1077;&#1075;&#1086;
+        &#1087;&#1086;&#1087;&#1086;&#1083;&#1085;&#1077;&#1085;&#1086;</label><input type="number" id="inp-total"
+        value="150000" min="0"></div>
+    <div class="input-row"><label>&#1055;&#1086;&#1090;&#1088;&#1072;&#1095;&#1077;&#1085;&#1086;</label><input
+        type="number" id="inp-spent" value="11490" min="0"></div>
+    <div class="input-row"><label>&#1056;&#1072;&#1089;&#1093;&#1086;&#1076; &#1074; &#1076;&#1077;&#1085;&#1100;
+        (avg)</label><input type="number" id="inp-daily" value="4900" min="1"></div>
+    <div class="input-row">
+      <label>&#1050;&#1086;&#1084;&#1084;&#1077;&#1085;&#1090;&#1072;&#1088;&#1080;&#1081;</label><textarea
+        id="inp-note"
+        placeholder="&#1085;&#1072;&#1087;&#1088;. &#1074;&#1090;&#1086;&#1088;&#1086;&#1077; &#1087;&#1086;&#1087;&#1086;&#1083;&#1085;&#1077;&#1085;&#1080;&#1077;"></textarea>
+    </div>
+
+    <button class="btn" onclick="saveAndDraw()">&#1057;&#1086;&#1093;&#1088;&#1072;&#1085;&#1080;&#1090;&#1100; &#1080;
+      &#1086;&#1073;&#1085;&#1086;&#1074;&#1080;&#1090;&#1100;</button>
+    <div class="status-bar" id="status-bar"></div>
+    <div class="footer" id="updated-at">&#1054;&#1073;&#1085;&#1086;&#1074;&#1083;&#1077;&#1085;&#1086;: <span>—</span>
     </div>
   </div>
 
-  <div class="legend">
-    <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>&#1054;&#1089;&#1090;&#1072;&#1090;&#1086;&#1082;</div>
-    <div class="legend-item"><div class="legend-dot" style="background:#F09595"></div>&#1055;&#1086;&#1090;&#1088;&#1072;&#1095;&#1077;&#1085;&#1086;</div>
-  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script>
+    var chart;
+    var API_URL = 'https://script.google.com/macros/s/AKfycbyoWCE3o1j4A8D2DqVal87MGv5HwYvfAqr18r7QnXHBN7zAL7AVirEZzS_JqQXdIL0M/exec';
 
-  <div class="bar-wrap">
-    <div class="bar-label"><span>&#1048;&#1089;&#1087;&#1086;&#1083;&#1100;&#1079;&#1086;&#1074;&#1072;&#1085;&#1086;</span><span id="bar-pct-label">—</span></div>
-    <div class="bar-track"><div class="bar-fill" id="bar-fill" style="width:0%;background:#F09595;"></div></div>
-  </div>
+    function fmt(n) { return Math.round(n).toLocaleString('ru-RU'); }
 
-  <div class="stat" style="margin-bottom:0.75rem;">
-    <div class="note-label">&#1050;&#1086;&#1084;&#1084;&#1077;&#1085;&#1090;&#1072;&#1088;&#1080;&#1081;</div>
-    <div class="note-val" id="note-display">—</div>
-  </div>
-
-  <hr>
-
-  <div class="edit-title">&#1053;&#1040;&#1057;&#1058;&#1056;&#1054;&#1049;&#1050;&#1040; API</div>
-  <div class="api-row">
-    <label>Web App URL</label>
-    <input type="text" id="api-url" placeholder="https://script.google.com/macros/s/.../exec">
-  </div>
-
-  <div class="edit-title" style="margin-top:8px;">&#1054;&#1041;&#1053;&#1054;&#1042;&#1048;&#1058;&#1068; &#1044;&#1040;&#1053;&#1053;&#1067;&#1045;</div>
-  <div class="input-row"><label>&#1042;&#1089;&#1077;&#1075;&#1086; &#1087;&#1086;&#1087;&#1086;&#1083;&#1085;&#1077;&#1085;&#1086;</label><input type="number" id="inp-total" value="150000" min="0"></div>
-  <div class="input-row"><label>&#1055;&#1086;&#1090;&#1088;&#1072;&#1095;&#1077;&#1085;&#1086;</label><input type="number" id="inp-spent" value="11490" min="0"></div>
-  <div class="input-row"><label>&#1056;&#1072;&#1089;&#1093;&#1086;&#1076; &#1074; &#1076;&#1077;&#1085;&#1100; (avg)</label><input type="number" id="inp-daily" value="4900" min="1"></div>
-  <div class="input-row"><label>&#1050;&#1086;&#1084;&#1084;&#1077;&#1085;&#1090;&#1072;&#1088;&#1080;&#1081;</label><textarea id="inp-note" placeholder="&#1085;&#1072;&#1087;&#1088;. &#1074;&#1090;&#1086;&#1088;&#1086;&#1077; &#1087;&#1086;&#1087;&#1086;&#1083;&#1085;&#1077;&#1085;&#1080;&#1077;"></textarea></div>
-
-  <button class="btn" onclick="saveAndDraw()">&#1057;&#1086;&#1093;&#1088;&#1072;&#1085;&#1080;&#1090;&#1100; &#1080; &#1086;&#1073;&#1085;&#1086;&#1074;&#1080;&#1090;&#1100;</button>
-  <div class="status-bar" id="status-bar"></div>
-  <div class="footer" id="updated-at">&#1054;&#1073;&#1085;&#1086;&#1074;&#1083;&#1077;&#1085;&#1086;: <span>—</span></div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script>
-var chart;
-var LS_KEY = 'mynai_api_url';
-
-function fmt(n){ return Math.round(n).toLocaleString('ru-RU'); }
-
-function getApiUrl(){
-  var v = document.getElementById('api-url').value.trim();
-  if(v) { try{ localStorage.setItem(LS_KEY, v); }catch(e){} }
-  return v;
-}
-
-function setStatus(msg, type){
-  var el = document.getElementById('status-bar');
-  el.textContent = msg;
-  el.className = 'status-bar ' + type;
-  if(type === 'ok') setTimeout(function(){ el.className = 'status-bar'; }, 2500);
-}
-
-function draw(data){
-  var total = data.total || 0;
-  var spent = data.spent || 0;
-  var daily = data.daily || 1;
-  var remaining = Math.max(0, total - spent);
-  var pct = total > 0 ? Math.round(remaining / total * 100) : 0;
-  var spentPct = total > 0 ? (spent / total * 100).toFixed(1) : '0.0';
-
-  document.getElementById('pct-display').textContent = pct + '%';
-  document.getElementById('stat-remaining').textContent = fmt(remaining);
-  document.getElementById('stat-total').textContent = fmt(total);
-  document.getElementById('stat-spent').textContent = fmt(spent);
-  document.getElementById('bar-fill').style.width = spentPct + '%';
-  document.getElementById('bar-pct-label').textContent = spentPct + '%';
-  document.getElementById('stat-days').textContent = '~' + Math.round(remaining / daily) + ' \u0434\u043d\u0435\u0439';
-  document.getElementById('note-display').textContent = data.note || '—';
-  document.getElementById('pct-display').style.color = pct > 50 ? '#3C3489' : pct > 20 ? '#854F0B' : '#A32D2D';
-
-  if(data.ts){
-    var d = new Date(data.ts);
-    document.getElementById('updated-at').innerHTML =
-      '\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u043e: <span>' +
-      d.toLocaleDateString('ru-RU') + ' ' +
-      d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) + '</span>';
-  }
-
-  var color = pct > 50 ? '#7F77DD' : pct > 20 ? '#EF9F27' : '#E24B4A';
-  if(chart) chart.destroy();
-  chart = new Chart(document.getElementById('donut'), {
-    type: 'doughnut',
-    data: { datasets: [{ data: [remaining, Math.max(spent,0)], backgroundColor: [color,'#F09595'], borderWidth: 0, hoverOffset: 3 }] },
-    options: {
-      responsive: false, animation: { duration: 400 }, layout: { padding: 0 },
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(ctx){
-        return ' ' + ['\u041e\u0441\u0442\u0430\u0442\u043e\u043a','\u041f\u043e\u0442\u0440\u0430\u0447\u0435\u043d\u043e'][ctx.dataIndex] + ': ' + fmt(ctx.raw);
-      }}}}
-    , cutout: '68%' }
-  });
-
-  document.getElementById('inp-total').value = total;
-  document.getElementById('inp-spent').value = spent;
-  document.getElementById('inp-daily').value = daily;
-  document.getElementById('inp-note').value = data.note || '';
-}
-
-function loadFromApi(){
-  var url = getApiUrl();
-  if(!url) return;
-  setStatus('\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u0434\u0430\u043d\u043d\u044b\u0445...', 'loading');
-  fetch(url)
-    .then(function(r){ return r.json(); })
-    .then(function(data){ draw(data); setStatus('\u0414\u0430\u043d\u043d\u044b\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u044b', 'ok'); })
-    .catch(function(){ setStatus('\u041e\u0448\u0438\u0431\u043a\u0430 \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0438. \u041f\u0440\u043e\u0432\u0435\u0440\u044c URL', 'err'); });
-}
-
-function saveAndDraw(){
-  var url = getApiUrl();
-  if(!url){ setStatus('\u0423\u043a\u0430\u0436\u0438\u0442\u0435 Web App URL \u0432\u044b\u0448\u0435', 'err'); return; }
-  var payload = {
-    total:  parseInt(document.getElementById('inp-total').value)  || 0,
-    spent:  parseInt(document.getElementById('inp-spent').value)  || 0,
-    daily:  parseInt(document.getElementById('inp-daily').value)  || 1,
-    note:   document.getElementById('inp-note').value.trim(),
-    ts:     new Date().toISOString()
-  };
-  setStatus('\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435...', 'loading');
-  fetch(url, {
-    method: 'POST',
-    body: JSON.stringify(payload)
-  })
-  .then(function(r){ return r.json(); })
-  .then(function(res){
-    if(res.status === 'ok'){
-      draw(payload);
-      setStatus('\u0414\u0430\u043d\u043d\u044b\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b \u0432 Google Sheets', 'ok');
-    } else {
-      setStatus('\u041e\u0448\u0438\u0431\u043a\u0430: ' + (res.message||''), 'err');
+    function getApiUrl() {
+      return API_URL;
     }
-  })
-  .catch(function(){ setStatus('\u041e\u0448\u0438\u0431\u043a\u0430 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f', 'err'); });
-}
 
-(function init(){
-  try { var saved = localStorage.getItem(LS_KEY); if(saved) document.getElementById('api-url').value = saved; } catch(e){}
-  draw({total:150000, spent:11490, daily:4900, ts:null});
-  var url = document.getElementById('api-url').value.trim();
-  if(url) loadFromApi();
-})();
-</script>
+    function setStatus(msg, type) {
+      var el = document.getElementById('status-bar');
+      el.textContent = msg;
+      el.className = 'status-bar ' + type;
+      if (type === 'ok') setTimeout(function () { el.className = 'status-bar'; }, 2500);
+    }
+
+    function draw(data) {
+      var total = data.total || 0;
+      var spent = data.spent || 0;
+      var daily = data.daily || 1;
+      var remaining = Math.max(0, total - spent);
+      var pct = total > 0 ? Math.round(remaining / total * 100) : 0;
+      var spentPct = total > 0 ? (spent / total * 100).toFixed(1) : '0.0';
+
+      document.getElementById('pct-display').textContent = pct + '%';
+      document.getElementById('stat-remaining').textContent = fmt(remaining);
+      document.getElementById('stat-total').textContent = fmt(total);
+      document.getElementById('stat-spent').textContent = fmt(spent);
+      document.getElementById('bar-fill').style.width = spentPct + '%';
+      document.getElementById('bar-pct-label').textContent = spentPct + '%';
+      document.getElementById('stat-days').textContent = '~' + Math.round(remaining / daily) + ' \u0434\u043d\u0435\u0439';
+      document.getElementById('note-display').textContent = data.note || '—';
+      document.getElementById('pct-display').style.color = pct > 50 ? '#3C3489' : pct > 20 ? '#854F0B' : '#A32D2D';
+
+      if (data.ts) {
+        var d = new Date(data.ts);
+        document.getElementById('updated-at').innerHTML =
+          '\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u043e: <span>' +
+          d.toLocaleDateString('ru-RU') + ' ' +
+          d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '</span>';
+      }
+
+      var color = pct > 50 ? '#7F77DD' : pct > 20 ? '#EF9F27' : '#E24B4A';
+      if (chart) chart.destroy();
+      chart = new Chart(document.getElementById('donut'), {
+        type: 'doughnut',
+        data: { datasets: [{ data: [remaining, Math.max(spent, 0)], backgroundColor: [color, '#F09595'], borderWidth: 0, hoverOffset: 3 }] },
+        options: {
+          responsive: false, animation: { duration: 400 }, layout: { padding: 0 },
+          plugins: {
+            legend: { display: false }, tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  return ' ' + ['\u041e\u0441\u0442\u0430\u0442\u043e\u043a', '\u041f\u043e\u0442\u0440\u0430\u0447\u0435\u043d\u043e'][ctx.dataIndex] + ': ' + fmt(ctx.raw);
+                }
+              }
+            }
+          }
+          , cutout: '68%'
+        }
+      });
+
+      document.getElementById('inp-total').value = total;
+      document.getElementById('inp-spent').value = spent;
+      document.getElementById('inp-daily').value = daily;
+      document.getElementById('inp-note').value = data.note || '';
+    }
+
+    function loadFromApi() {
+      var url = getApiUrl();
+      if (!url) return;
+      setStatus('\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u0434\u0430\u043d\u043d\u044b\u0445...', 'loading');
+      fetch(url)
+        .then(function (r) { return r.json(); })
+        .then(function (data) { draw(data); setStatus('\u0414\u0430\u043d\u043d\u044b\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u044b', 'ok'); })
+        .catch(function () { setStatus('\u041e\u0448\u0438\u0431\u043a\u0430 \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0438. \u041f\u0440\u043e\u0432\u0435\u0440\u044c URL', 'err'); });
+    }
+
+    function saveAndDraw() {
+      var url = getApiUrl();
+      if (!url) { setStatus('\u0423\u043a\u0430\u0436\u0438\u0442\u0435 Web App URL \u0432\u044b\u0448\u0435', 'err'); return; }
+      var payload = {
+        total: parseInt(document.getElementById('inp-total').value) || 0,
+        spent: parseInt(document.getElementById('inp-spent').value) || 0,
+        daily: parseInt(document.getElementById('inp-daily').value) || 1,
+        note: document.getElementById('inp-note').value.trim(),
+        ts: new Date().toISOString()
+      };
+      setStatus('\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435...', 'loading');
+      fetch(url, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res.status === 'ok') {
+            draw(payload);
+            setStatus('\u0414\u0430\u043d\u043d\u044b\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u044b \u0432 Google Sheets', 'ok');
+          } else {
+            setStatus('\u041e\u0448\u0438\u0431\u043a\u0430: ' + (res.message || ''), 'err');
+          }
+        })
+        .catch(function () { setStatus('\u041e\u0448\u0438\u0431\u043a\u0430 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f', 'err'); });
+    }
+
+    (function init() {
+      draw({ total: 150000, spent: 11490, daily: 4900, ts: null });
+      loadFromApi();
+    })();
+  </script>
 </body>
+
 </html>
